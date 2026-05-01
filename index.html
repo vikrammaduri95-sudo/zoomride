@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZoomRide — India's Fastest Bike Taxi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Saira Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+ 
+/* ─── DESIGN TOKENS ─────────────────────────── */
+:root{
+  --bg:#08080C;
+  --surface:#0E0E14;
+  --surface2:#14141C;
+  --canvas:#09090F;
+  --text:#F0EEE8;
+  --text-mid:rgba(240,238,232,.72);
+  --text-muted:rgba(240,238,232,.45);
+  --border:rgba(255,255,255,.08);
+  --border-soft:rgba(255,255,255,.05);
+  --y1:#FFE040;
+  --y2:#FF9500;
+  --grad-main:linear-gradient(135deg,#FFE040 0%,#FF9500 100%);
+  --grad-soft:linear-gradient(135deg,rgba(255,224,64,.18),rgba(255,149,0,.18));
+  --shadow:0 28px 90px rgba(0,0,0,.28);
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-pill:999px;
+}
+.light-theme{
+  --bg:#F6F6F8;
+  --canvas:#FFFFFF;
+  --surface:#FFFFFF;
+  --surface2:#F2F2F6;
+  --text:#111316;
+  --text-mid:rgba(17,19,22,.72);
+  --text-muted:rgba(17,19,22,.48);
+  --border:rgba(17,19,22,.08);
+  --border-soft:rgba(17,19,22,.05);
+  --y1:#F59E0B;
+  --y2:#FB923C;
+  --grad-main:linear-gradient(135deg,#F59E0B 0%,#FB923C 100%);
+  --grad-soft:linear-gradient(135deg,rgba(245,158,11,.14),rgba(251,146,60,.14));
+  --shadow:0 28px 90px rgba(17,19,22,.08);
+}
+ 
+/* ─── CUSTOM CURSOR ─────────────────────────── */
+body{cursor:none}
+#cursor{
+  position:fixed;width:12px;height:12px;border-radius:50%;
+  background:var(--y1);pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s,opacity .2s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;border-radius:50%;
+  border:1.5px solid rgba(255,224,64,.45);pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);transition:transform .25s cubic-bezier(.16,1,.3,1),width .25s,height .25s;
+}
+body:has(a:hover) #cursor{width:20px;height:20px}
+@media(pointer:coarse){#cursor,#cursor-ring{display:none}body{cursor:auto}}
+ 
+/* ─── NAVBAR ─────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;
+  padding:0 clamp(1.5rem,5vw,4rem);
+  min-height:72px;
+  background:rgba(8,8,12,.6);
+  backdrop-filter:blur(22px) saturate(180%);
+  border-bottom:1px solid var(--border);
+  transition:background .3s,transform .3s;
+}
+nav.scrolled{background:rgba(8,8,12,.92)}
+.light-theme nav.scrolled{background:rgba(255,255,255,.96)}
+.light-theme nav{background:rgba(255,255,255,.94);border-color:rgba(17,19,22,.08)}
+.light-theme .nav-links a{color:var(--text-mid)}
+.light-theme .nav-login{color:var(--text-mid);border-color:var(--border)}
+.light-theme .mobile-menu{background:rgba(255,255,255,.96)}
+.light-theme .hero{background:none}
+.light-theme .feat-card{background:var(--canvas)}
+.light-theme .t-card{background:var(--canvas)}
+.light-theme .cta-box{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(251,146,60,.08));border-color:rgba(245,158,11,.14)}
+.light-theme .foot-social a{border-color:rgba(17,19,22,.08)}
+ 
+.nav-logo{
+  display:flex;align-items:center;gap:9px;
+  font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;
+  letter-spacing:-.02em;color:var(--y1);
+}
+.logo-mark{
+  width:32px;height:32px;
+  background:var(--grad-main);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.logo-mark svg{width:18px;height:18px}
+ 
+.nav-links{
+  display:flex;align-items:center;gap:clamp(1.2rem,2.5vw,2rem);
+}
+.nav-links a{
+  font-size:.875rem;font-weight:500;
+  color:var(--text-mid);
+  transition:color .2s;
+  position:relative;
+}
+.nav-links a:hover{color:#fff}
+ 
+.nav-right{display:flex;align-items:center;gap:1rem}
+.theme-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:42px;height:42px;border-radius:16px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--border);
+  color:var(--text-mid);
+  cursor:pointer;transition:background .2s,transform .2s,color .2s;
+}
+.theme-toggle:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.theme-toggle svg{width:18px;height:18px}
+.theme-toggle .icon-sun{display:none}
+.light-theme .theme-toggle .icon-sun{display:block}
+.light-theme .theme-toggle .icon-moon{display:none}
+.nav-login{
+  font-size:.875rem;font-weight:600;
+  color:var(--text-mid);
+  padding:.45rem 1rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius-pill);
+  transition:color .2s,border-color .2s;
+}
+.nav-login:hover{color:var(--text);border-color:rgba(255,255,255,.25)}
+.nav-signup{
+  font-size:.875rem;font-weight:700;
+  background:var(--grad-main);
+  color:#0A0800;
+  padding:.45rem 1.2rem;
+  border-radius:var(--radius-pill);
+  transition:opacity .2s,transform .15s;
+}
+.nav-signup:hover{opacity:.9;transform:scale(1.03)}
+ 
+/* hamburger */
+.hamburger{
+  display:none;flex-direction:column;gap:5px;cursor:pointer;
+  padding:.5rem;background:none;border:none;
+}
+.hamburger span{
+  display:block;width:22px;height:2px;
+  background:var(--text-mid);border-radius:2px;
+  transition:transform .25s,opacity .25s;
+}
+.mobile-menu{
+  display:none;position:fixed;top:68px;left:0;right:0;
+  background:rgba(8,8,12,.97);
+  padding:1.5rem clamp(1.5rem,5vw,4rem);
+  border-bottom:1px solid var(--border);
+  flex-direction:column;gap:1.2rem;
+}
+.mobile-menu a{
+  font-size:1.1rem;font-weight:500;color:var(--text-mid);
+  padding:.6rem 0;border-bottom:1px solid var(--border);
+}
+.mobile-menu a:last-child{border:none}
+.mobile-menu.open{display:flex}
+ 
+/* ─── HERO ───────────────────────────────────── */
+.hero{
+  min-height:100svh;
+  display:grid;place-items:center;
+  padding:7rem clamp(1.5rem,5vw,4rem) 5rem;
+  position:relative;overflow:hidden;
+  text-align:center;
+}
+.hero-inner{width:100%;max-width:980px;margin:0 auto}
+.hero-pill{letter-spacing:.12em;text-transform:uppercase}
+.hero-h1{margin-bottom:1.4rem}
+.hero-sub{max-width:620px;margin:0 auto 2.8rem}
+.hero-btns{gap:1rem}
+.hero-btns .btn-ghost{border-color:var(--border);}
+.hero-btns .btn-ghost:hover{background:rgba(255,255,255,.08)}
+.hero-stats{padding-top:3rem}
+ 
+/* layered background */
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -5%,rgba(255,185,0,.2) 0%,transparent 65%),
+    radial-gradient(ellipse 45% 35% at 80% 60%,rgba(255,120,0,.1) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 30% at 15% 75%,rgba(255,220,40,.07) 0%,transparent 50%),
+    #08080C;
+}
+.hero-grid{
+  position:absolute;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,224,64,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,224,64,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.hero-noise{
+  position:absolute;inset:0;z-index:0;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+ 
+.hero-inner{position:relative;z-index:1;max-width:900px;width:100%}
+ 
+.hero-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,180,0,.1);
+  border:1px solid rgba(255,180,0,.25);
+  border-radius:var(--radius-pill);
+  padding:.4rem 1.1rem;
+  font-size:.78rem;font-weight:600;
+  color:var(--y1);letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:2rem;
+  animation:fadeUp .7s .05s both;
+}
+.pill-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--y1);
+  animation:blink 1.6s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+ 
+.hero-h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(3.4rem,9.5vw,8.5rem);
+  font-weight:800;
+  line-height:.93;
+  letter-spacing:-.03em;
+  margin-bottom:1.6rem;
+  animation:fadeUp .8s .15s both;
+}
+.hero-h1 .line-white{color:#F0EEE8}
+.hero-h1 .line-grad{
+  background:var(--grad-main);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  display:inline-block;
+  filter:drop-shadow(0 0 40px rgba(255,180,0,.35));
+}
+ 
+.hero-sub{
+  font-size:clamp(1rem,2vw,1.2rem);
+  line-height:1.7;
+  color:var(--text-muted);
+  max-width:540px;
+  margin:0 auto 2.8rem;
+  font-weight:400;
+  animation:fadeUp .8s .27s both;
+}
+.hero-sub b{color:var(--text-mid);font-weight:600}
+ 
+.hero-btns{
+  display:flex;align-items:center;justify-content:center;
+  gap:1rem;flex-wrap:wrap;
+  animation:fadeUp .8s .38s both;
+}
+.btn-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--grad-main);
+  color:#07060A;font-weight:700;font-size:1rem;
+  padding:1rem 2.2rem;border-radius:var(--radius-pill);
+  border:none;cursor:pointer;
+  box-shadow:0 0 0 0 rgba(255,180,0,.3);
+  transition:transform .2s,box-shadow .3s,filter .2s;
+  position:relative;overflow:hidden;
+}
+.btn-cta::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-cta:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 48px rgba(255,160,0,.35);filter:brightness(1.05)}
+.btn-cta:hover::after{opacity:1}
+.btn-cta:active{transform:scale(.98)}
+.btn-cta svg{width:18px;height:18px;transition:transform .2s}
+.btn-cta:hover svg{transform:translateX(3px)}
+ 
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:9px;
+  color:var(--text-mid);font-size:.95rem;font-weight:500;
+  padding:.95rem 1.8rem;border-radius:var(--radius-pill);
+  border:1px solid var(--border);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
+.btn-ghost svg{width:16px;height:16px;opacity:.5}
+ 
+/* stats bar */
+.hero-stats{
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(1.5rem,5vw,4rem);flex-wrap:wrap;
+  margin-top:4.5rem;padding-top:2.5rem;
+  border-top:1px solid var(--border);
+  animation:fadeUp .8s .5s both;
+}
+.stat{}
+.stat-val{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2rem,4vw,3rem);font-weight:800;
+  background:var(--grad-main);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1;
+}
+.stat-lbl{
+  font-size:.78rem;font-weight:500;
+  color:var(--text-muted);text-transform:uppercase;
+  letter-spacing:.06em;margin-top:.3rem;
+}
+.stat-sep{
+  width:1px;height:40px;background:var(--border);
+  flex-shrink:0;
+}
+@media(max-width:480px){.stat-sep{display:none}}
+ 
+/* ─── SECTION COMMONS ────────────────────────── */
+.section{padding:clamp(4rem,8vw,7rem) clamp(1.5rem,5vw,4rem)}
+.section-tag{
+  display:inline-block;font-size:.72rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--y2);margin-bottom:.9rem;
+}
+.section-h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.4rem,5vw,3.8rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1.0;
+  margin-bottom:1rem;
+}
+.section-h2 .accent{
+  background:var(--grad-main);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.section-desc{color:var(--text-muted);font-size:1rem;line-height:1.75;max-width:460px}
+ 
+/* ─── FEATURES ───────────────────────────────── */
+.features{background:var(--surface)}
+.features-top{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  flex-wrap:wrap;gap:2rem;margin-bottom:3.5rem;
+}
+.features-top p{max-width:600px}
+.feat-card{padding:clamp(1.8rem,3vw,2.4rem);border-radius:24px;box-shadow:var(--shadow);}
+.feat-card:hover{transform:translateY(-4px);box-shadow:0 32px 90px rgba(0,0,0,.22)}
+.feat-card{transition:transform .3s,background .25s,box-shadow .3s}
+.feat-link{opacity:1;transform:none}
+.feat-link:hover{color:var(--y1)}
+ 
+.feat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:1.5px;
+  background:var(--border);
+  border:1.5px solid var(--border);
+  border-radius:24px;overflow:hidden;
+}
+.feat-card{
+  background:var(--surface);
+  padding:clamp(1.6rem,3vw,2.4rem);
+  display:flex;flex-direction:column;gap:1rem;
+  transition:background .25s;
+  position:relative;overflow:hidden;
+}
+.feat-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(255,180,0,.07) 0%,transparent 70%);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover{background:var(--surface2)}
+.feat-card:hover::before{opacity:1}
+ 
+.feat-icon{
+  width:50px;height:50px;border-radius:14px;
+  background:rgba(255,180,0,.1);
+  border:1px solid rgba(255,180,0,.2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:transform .25s,background .25s;
+}
+.feat-icon svg{width:24px;height:24px}
+.feat-card:hover .feat-icon{transform:scale(1.12) rotate(-4deg);background:rgba(255,180,0,.18)}
+ 
+.feat-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.feat-desc{font-size:.875rem;color:var(--text-muted);line-height:1.7}
+.feat-link{
+  margin-top:auto;font-size:.82rem;font-weight:600;
+  color:var(--y2);display:flex;align-items:center;gap:5px;
+  opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;
+}
+.feat-card:hover .feat-link{opacity:1;transform:translateY(0)}
+ 
+/* ─── HOW IT WORKS ───────────────────────────── */
+.how{background:var(--surface2);position:relative;overflow:hidden}
+.how::before{
+  content:'';position:absolute;top:-1px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,180,0,.2),transparent);
+}
+.how::after{
+  content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,180,0,.2),transparent);
+}
+.how-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+.how-steps{display:flex;flex-direction:column;gap:0}
+.step-item{
+  display:flex;gap:1.4rem;
+  padding:1.6rem 0;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.step-item:last-child{border-bottom:none}
+.step-num-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;
+}
+.step-num{
+  width:44px;height:44px;border-radius:50%;
+  border:2px solid rgba(255,180,0,.3);
+  background:rgba(255,180,0,.06);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;
+  color:var(--y1);
+  transition:border-color .25s,background .25s;
+  flex-shrink:0;
+}
+.step-item:hover .step-num{border-color:var(--y1);background:rgba(255,180,0,.14)}
+.step-connector{width:2px;flex:1;min-height:16px;background:linear-gradient(var(--y2),transparent);opacity:.2;margin:4px 0}
+.step-item:last-child .step-connector{display:none}
+.step-body{}
+.step-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.35rem}
+.step-desc{font-size:.85rem;color:var(--text-muted);line-height:1.65}
+ 
+/* phone mockup */
+.how-visual{
+  display:flex;justify-content:center;align-items:center;
+  position:relative;
+}
+.phone-wrap{
+  width:clamp(200px,30vw,280px);
+  position:relative;
+}
+.phone-glow{
+  position:absolute;inset:-30%;
+  background:radial-gradient(ellipse at center,rgba(255,160,0,.18) 0%,transparent 65%);
+  z-index:0;
+  animation:glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.phone-frame{
+  position:relative;z-index:1;
+  background:linear-gradient(160deg,#1A1A24 0%,#0E0E16 100%);
+  border:1.5px solid rgba(255,255,255,.12);
+  border-radius:36px;
+  padding:12px;
+  box-shadow:
+    0 40px 80px rgba(0,0,0,.6),
+    0 0 0 1px rgba(255,255,255,.04) inset,
+    0 2px 0 rgba(255,255,255,.08) inset;
+}
+.phone-screen{
+  background:linear-gradient(160deg,#12111A 0%,#0C0C12 100%);
+  border-radius:26px;overflow:hidden;
+  padding:1.4rem;
+  min-height:380px;
+  display:flex;flex-direction:column;gap:1rem;
+}
+.phone-notch{
+  width:70px;height:6px;background:rgba(255,255,255,.08);
+  border-radius:3px;margin:0 auto .5rem;
+}
+.pmap{
+  background:linear-gradient(135deg,#0E1520 0%,#10181F 100%);
+  border-radius:14px;height:140px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.06);
+}
+.pmap-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,224,64,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,224,64,.04) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.pmap-pin{
+  position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);
+}
+.pmap-pin svg{width:28px;height:28px;filter:drop-shadow(0 4px 10px rgba(255,180,0,.6))}
+.pmap-ring{
+  position:absolute;top:38%;left:50%;
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid rgba(255,180,0,.3);
+  transform:translate(-50%,-50%);
+  animation:ringPulse 2s ease-out infinite;
+}
+.pmap-ring2{animation-delay:.6s}
+@keyframes ringPulse{
+  0%{transform:translate(-50%,-50%) scale(.5);opacity:.9}
+  100%{transform:translate(-50%,-50%) scale(2);opacity:0}
+}
+ 
+.pcard{
+  background:rgba(255,255,255,.04);border-radius:12px;
+  border:1px solid rgba(255,255,255,.07);
+  padding:.9rem 1rem;
+  display:flex;align-items:center;gap:.8rem;
+}
+.pcard-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:rgba(255,180,0,.12);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.pcard-icon svg{width:17px;height:17px}
+.pcard-label{font-size:.7rem;color:var(--text-muted);font-weight:500}
+.pcard-value{font-size:.92rem;font-weight:600;color:#F0EEE8;margin-top:.1rem}
+.pcard-badge{
+  margin-left:auto;font-size:.68rem;font-weight:700;
+  background:linear-gradient(135deg,rgba(255,224,64,.15),rgba(255,120,0,.15));
+  color:var(--y1);padding:.25rem .7rem;border-radius:99px;
+  border:1px solid rgba(255,180,0,.25);white-space:nowrap;
+}
+.p-cta-btn{
+  background:var(--grad-main);color:#07060A;
+  font-weight:700;font-size:.9rem;
+  border-radius:12px;padding:.85rem;text-align:center;
+  margin-top:auto;cursor:pointer;
+  transition:filter .2s;
+}
+.p-cta-btn:hover{filter:brightness(1.08)}
+ 
+@media(max-width:980px){
+  .features-top{justify-content:center;align-items:flex-start}
+}
+@media(max-width:840px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+}
+@media(max-width:760px){
+  .hero{padding:6rem 1.5rem 4rem}
+  .hero-h1{font-size:clamp(2.8rem,9vw,5rem)}
+  .hero-stats{gap:1rem}
+  .feat-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .how-layout{grid-template-columns:1fr}
+  .how-visual{margin-top:2rem;order:-1}
+  .phone-wrap{width:clamp(180px,55vw,240px)}
+}
+@media(max-width:560px){
+  .section{padding:3rem 1.2rem}
+  .cta-box{padding:2rem 1.5rem}
+  .foot-grid{grid-template-columns:1fr;gap:1.5rem}
+  .footer .foot-bottom{flex-direction:column;align-items:flex-start}
+}
+ 
+/* ─── TESTIMONIALS ───────────────────────────── */
+.testimonials{background:var(--surface)}
+.t-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:1.2rem;margin-top:3rem;
+}
+.t-card{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:20px;padding:1.8rem;
+  display:flex;flex-direction:column;gap:1rem;
+  transition:border-color .25s,transform .25s;
+}
+.t-card:hover{border-color:rgba(255,180,0,.2);transform:translateY(-3px)}
+.t-stars{display:flex;gap:3px}
+.t-star{
+  width:14px;height:14px;
+  background:var(--grad-main);
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+}
+.t-quote{font-size:.9rem;color:var(--text-mid);line-height:1.7;flex:1}
+.t-author{display:flex;align-items:center;gap:.8rem}
+.t-avatar{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:.85rem;font-weight:800;
+  flex-shrink:0;
+}
+.t-name{font-size:.875rem;font-weight:600}
+.t-city{font-size:.75rem;color:var(--text-muted)}
+ 
+/* ─── CTA SECTION ────────────────────────────── */
+.cta-section{
+  padding:clamp(3.5rem,7vw,6rem) clamp(1.5rem,5vw,4rem);
+  position:relative;overflow:hidden;
+}
+.cta-box{
+  background:linear-gradient(135deg,#1A1200 0%,#110C00 60%,#0A0A12 100%);
+  border:1px solid rgba(255,180,0,.2);
+  border-radius:28px;padding:clamp(2.5rem,5vw,5rem);
+  text-align:center;position:relative;overflow:hidden;
+}
+.cta-box::before{
+  content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);
+  width:600px;height:300px;
+  background:radial-gradient(ellipse at center,rgba(255,160,0,.22) 0%,transparent 65%);
+}
+.cta-box::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,224,64,.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,224,64,.025) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.cta-inner{position:relative;z-index:1}
+.cta-h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.2rem,5vw,4rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1.05;margin-bottom:1rem;
+}
+.cta-h2 em{
+  font-style:normal;
+  background:var(--grad-main);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.cta-p{color:var(--text-muted);font-size:1rem;margin-bottom:2.5rem;max-width:440px;margin-left:auto;margin-right:auto;line-height:1.7}
+.cta-btns{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+.app-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:.75rem 1.5rem;
+  transition:background .2s,border-color .2s,transform .15s;
+  color:#F0EEE8;
+}
+.app-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);transform:translateY(-2px)}
+.app-btn svg{width:22px;height:22px;flex-shrink:0}
+.app-btn-text{}
+.app-btn-sub{font-size:.68rem;color:var(--text-muted);display:block}
+.app-btn-label{font-size:.95rem;font-weight:700;display:block}
+ 
+/* ─── FOOTER ─────────────────────────────────── */
+footer{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:3rem clamp(1.5rem,5vw,4rem) 2rem;
+}
+.foot-grid{
+  display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:3rem;
+  margin-bottom:3rem;
+}
+@media(max-width:640px){
+  .foot-grid{grid-template-columns:1fr 1fr;gap:2rem}
+  .foot-brand{grid-column:1/-1}
+}
+.foot-brand-name{
+  font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;
+  color:var(--y1);display:flex;align-items:center;gap:8px;margin-bottom:.8rem;
+}
+.foot-brand-desc{font-size:.83rem;color:var(--text-muted);line-height:1.65;max-width:220px}
+.foot-col-title{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem}
+.foot-col ul{display:flex;flex-direction:column;gap:.65rem}
+.foot-col a{font-size:.85rem;color:rgba(240,238,232,.5);transition:color .2s}
+.foot-col a:hover{color:#F0EEE8}
+.foot-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:1rem;
+  border-top:1px solid var(--border);padding-top:1.5rem;
+  font-size:.78rem;color:rgba(240,238,232,.3);
+}
+.foot-social{display:flex;gap:.9rem}
+.foot-social a{
+  width:32px;height:32px;border-radius:8px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,background .2s;
+}
+.foot-social a:hover{border-color:rgba(255,180,0,.35);background:rgba(255,180,0,.08)}
+.foot-social svg{width:15px;height:15px;fill:rgba(240,238,232,.4)}
+ 
+/* ─── ANIMATIONS ─────────────────────────────── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(28px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+ 
+/* ─── SCROLLBAR ──────────────────────────────── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#08080C}
+::-webkit-scrollbar-thumb{background:rgba(255,180,0,.25);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,180,0,.45)}
+</style>
+</head>
+<body>
+ 
+<!-- cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+ 
+<!-- ══ NAVBAR ══════════════════════════════════ -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z" fill="#07060A" stroke="#07060A" stroke-width=".5"/>
+      </svg>
+    </div>
+    ZoomRide
+  </a>
+ 
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#cta">Download</a></li>
+  </ul>
+ 
+  <div class="nav-right">
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark and light mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <a href="#" class="nav-login">Log in</a>
+    <a href="#" class="nav-signup">Sign up free</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+ 
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#">Home</a>
+  <a href="#features">Features</a>
+  <a href="#how">How It Works</a>
+  <a href="#cta">Download App</a>
+  <a href="#" style="color:var(--y1);border:none!important">Log in / Sign up →</a>
+</div>
+ 
+<!-- ══ HERO ════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-noise"></div>
+ 
+  <div class="hero-inner">
+    <div class="hero-pill">
+      <span class="pill-dot"></span>
+      Now live in 50+ Indian cities
+    </div>
+ 
+    <h1 class="hero-h1">
+      <span class="line-white">The Fastest</span><br>
+      <span class="line-grad">Bike Taxi</span><br>
+      <span class="line-white">In India.</span>
+    </h1>
+ 
+    <p class="hero-sub">
+      Skip the cab queue, dodge the auto bargain.
+      ZoomRide gets you a <b>verified rider in under 2 minutes</b>
+      — flat fares, no surge, no nonsense.
+    </p>
+ 
+    <div class="hero-btns">
+      <a href="#" class="btn-cta">
+        Book a Ride
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+      <a href="#how" class="btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+        </svg>
+        See how it works
+      </a>
+    </div>
+ 
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-val">2M+</div>
+        <div class="stat-lbl">Happy Riders</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <div class="stat-val">50+</div>
+        <div class="stat-lbl">Cities</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <div class="stat-val">₹15</div>
+        <div class="stat-lbl">Rides From</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <div class="stat-val">4.9★</div>
+        <div class="stat-lbl">App Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ══ FEATURES ════════════════════════════════ -->
+<section class="section features" id="features">
+  <div class="features-top reveal">
+    <div>
+      <div class="section-tag">Why ZoomRide</div>
+      <h2 class="section-h2">Built for the<br><span class="accent">city commuter.</span></h2>
+    </div>
+    <p class="section-desc">No hidden charges, no surprise surges — just smart, reliable rides every single day.</p>
+  </div>
+ 
+  <div class="feat-grid reveal">
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <div class="feat-title">Lightning Pickup</div>
+      <p class="feat-desc">A nearby verified rider reaches you in under 2 minutes. Real-time matching, zero wait anxiety.</p>
+      <div class="feat-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+ 
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <div class="feat-title">Flat, Honest Fares</div>
+      <p class="feat-desc">Starting at ₹15. The price you see is the price you pay — rain, rush hour or midnight.</p>
+      <div class="feat-link">View pricing <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+ 
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="feat-title">Ride With Confidence</div>
+      <p class="feat-desc">Every rider is background-checked. Helmets mandatory. Live-share your trip with family.</p>
+      <div class="feat-link">Safety features <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+ 
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
+        </svg>
+      </div>
+      <div class="feat-title">Live GPS Tracking</div>
+      <p class="feat-desc">Watch your rider move toward you in real-time. Share ETA with a single tap.</p>
+      <div class="feat-link">Explore map <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+ 
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+      </div>
+      <div class="feat-title">All Payment Modes</div>
+      <p class="feat-desc">UPI, credit/debit, wallets or cash — pay however you prefer, get a digital receipt instantly.</p>
+      <div class="feat-link">Payment options <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+ 
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="feat-title">Refer & Earn</div>
+      <p class="feat-desc">Share your code, your friend gets a free ride, you earn ZoomCoins. Everyone wins.</p>
+      <div class="feat-link">Start referring <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2"/><path d="M12 19v2"/><path d="M4.22 4.22l1.42 1.42"/><path d="M18.36 18.36l1.42 1.42"/><path d="M1 12h2"/><path d="M21 12h2"/><path d="M4.22 19.78l1.42-1.42"/><path d="M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="5"/></svg>
+      </div>
+      <div class="feat-title">AI Ride Matching</div>
+      <p class="feat-desc">Smart matching pairs you with the fastest rider using traffic data, ratings and route efficiency.</p>
+      <div class="feat-link">See matching <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M12 14v6"/></svg>
+      </div>
+      <div class="feat-title">Scheduled Rides</div>
+      <p class="feat-desc">Book ahead for meetings, airport transfers or early starts. Your ride is secured before you leave.</p>
+      <div class="feat-link">Plan ahead <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7.03 3 3 7.03 3 12c0 4.97 4.03 9 9 9 4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9z"/><path d="M15.5 8.5a4.5 4.5 0 0 1-7 5"/></svg>
+      </div>
+      <div class="feat-title">Eco Mode</div>
+      <p class="feat-desc">Choose greener routes and lower fares using eco-friendly riders whenever you want a lighter footprint.</p>
+      <div class="feat-link">Go green <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ══ HOW IT WORKS ══════════════════════════════ -->
+<section class="section how" id="how">
+  <div class="how-layout">
+    <div class="reveal">
+      <div class="section-tag">The Process</div>
+      <h2 class="section-h2">Three taps.<br><span class="accent">You're moving.</span></h2>
+      <div style="margin-top:2.5rem" class="how-steps">
+ 
+        <div class="step-item">
+          <div class="step-num-wrap">
+            <div class="step-num">1</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-body">
+            <div class="step-title">Open the App</div>
+            <p class="step-desc">Launch ZoomRide — your location auto-detects instantly. No typing, no fuss.</p>
+          </div>
+        </div>
+ 
+        <div class="step-item">
+          <div class="step-num-wrap">
+            <div class="step-num">2</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-body">
+            <div class="step-title">Set Your Drop</div>
+            <p class="step-desc">Enter your destination or pick from saved addresses. See the flat fare before you confirm.</p>
+          </div>
+        </div>
+ 
+        <div class="step-item">
+          <div class="step-num-wrap">
+            <div class="step-num">3</div>
+            <div class="step-connector"></div>
+          </div>
+          <div class="step-body">
+            <div class="step-title">Track Your Rider</div>
+            <p class="step-desc">A rider is assigned in seconds. Watch them arrive live on your map.</p>
+          </div>
+        </div>
+ 
+        <div class="step-item">
+          <div class="step-num-wrap">
+            <div class="step-num">4</div>
+          </div>
+          <div class="step-body">
+            <div class="step-title">Pay &amp; Rate</div>
+            <p class="step-desc">Pay with any method, rate in one tap. Done. Repeat daily.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Phone mockup -->
+    <div class="how-visual reveal" style="transition-delay:.15s">
+      <div class="phone-wrap">
+        <div class="phone-glow"></div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+ 
+            <!-- Map area -->
+            <div class="pmap">
+              <div class="pmap-grid"></div>
+              <div class="pmap-ring"></div>
+              <div class="pmap-ring pmap-ring2"></div>
+              <div class="pmap-pin">
+                <svg viewBox="0 0 32 40" fill="none">
+                  <ellipse cx="16" cy="38" rx="7" ry="2.5" fill="rgba(255,160,0,.25)"/>
+                  <path d="M16 0C9.37 0 4 5.37 4 12c0 9 12 26 12 26S28 21 28 12C28 5.37 22.63 0 16 0z" fill="#FFB800"/>
+                  <circle cx="16" cy="12" r="5" fill="#07060A"/>
+                </svg>
+              </div>
+            </div>
+ 
+            <!-- Rider card -->
+            <div class="pcard">
+              <div class="pcard-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+                </svg>
+              </div>
+              <div>
+                <div class="pcard-label">Your rider</div>
+                <div class="pcard-value">Ravi K. · ⭐ 4.9</div>
+              </div>
+              <div class="pcard-badge">2 min away</div>
+            </div>
+ 
+            <!-- Fare card -->
+            <div class="pcard">
+              <div class="pcard-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--y1)" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <div>
+                <div class="pcard-label">Total fare</div>
+                <div class="pcard-value">₹ 42</div>
+              </div>
+              <div class="pcard-badge" style="color:#4ade80;background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.25)">Flat rate</div>
+            </div>
+ 
+            <div class="p-cta-btn">Confirm Ride →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ══ TESTIMONIALS ═════════════════════════════ -->
+<section class="section testimonials">
+  <div class="reveal" style="text-align:center;margin-bottom:0">
+    <div class="section-tag" style="display:block;text-align:center">Loved by commuters</div>
+    <h2 class="section-h2" style="text-align:center">Real riders,<br><span class="accent">real reviews.</span></h2>
+  </div>
+  <div class="t-grid reveal">
+    <div class="t-card">
+      <div class="t-stars"><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div></div>
+      <p class="t-quote">"Used to spend 20 minutes waiting for autos. ZoomRide gets me to office in the same time I'd spend just finding a ride before. Life-changing honestly."</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:rgba(99,102,241,.15);color:#818cf8">PK</div>
+        <div><div class="t-name">Priya K.</div><div class="t-city">Hyderabad</div></div>
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="t-stars"><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div></div>
+      <p class="t-quote">"Flat fares are a game changer. No more surge pricing in peak hours, no more bargaining. ₹42 from my home to office, every single day — exact same."</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:rgba(16,185,129,.12);color:#34d399">AV</div>
+        <div><div class="t-name">Arjun V.</div><div class="t-city">Bengaluru</div></div>
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="t-stars"><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div><div class="t-star"></div></div>
+      <p class="t-quote">"The live-share feature for safety is brilliant. My mom can see exactly where I am at midnight. Finally a ride app that gets women's safety seriously."</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:rgba(244,63,94,.12);color:#fb7185">SR</div>
+        <div><div class="t-name">Sneha R.</div><div class="t-city">Chennai</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ══ CTA ══════════════════════════════════════ -->
+<section class="cta-section" id="cta">
+  <div class="cta-box reveal">
+    <div class="cta-inner">
+      <div class="section-tag" style="display:block">Get the app</div>
+      <h2 class="cta-h2">Your next ride is<br><em>2 minutes away.</em></h2>
+      <p class="cta-p">Download ZoomRide and get your first ride absolutely free. No promo code needed.</p>
+      <div class="cta-btns">
+        <a href="#" class="app-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div class="app-btn-text">
+            <span class="app-btn-sub">Download on the</span>
+            <span class="app-btn-label">App Store</span>
+          </div>
+        </a>
+        <a href="#" class="app-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.64.24.99.2l.06-.02L13.65 14 10 10.35 3.18 23.76zm17.29-11.47L17.6 10.7l-3.86 3.86 3.87 3.87 2.86-1.62a2.2 2.2 0 0 0 0-3.82zM2.1 1.33A1.97 1.97 0 0 0 1.5 2.8v18.4c0 .59.23 1.11.6 1.47L13.3 12 2.1 1.33zm11.2 10.02l3.82-3.82-9.32-5.27c-.35-.2-.73-.27-1.09-.22L13.3 11.35z"/></svg>
+          <div class="app-btn-text">
+            <span class="app-btn-sub">Get it on</span>
+            <span class="app-btn-label">Google Play</span>
+          </div>
+        </a>
+        <a href="#" class="btn-cta" style="border-radius:14px;font-size:.95rem;padding:.85rem 1.6rem">
+          Book on Web
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ══ FOOTER ═══════════════════════════════════ -->
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <div class="foot-brand-name">
+        <div class="logo-mark" style="width:26px;height:26px;border-radius:7px">
+          <svg viewBox="0 0 24 24" fill="none" style="width:14px;height:14px">
+            <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z" fill="#07060A"/>
+          </svg>
+        </div>
+        ZoomRide
+      </div>
+      <p class="foot-brand-desc">India's fastest, most affordable bike taxi. Built for the daily commuter.</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-col-title">Product</div>
+      <ul>
+        <li><a href="#">Book a Ride</a></li>
+        <li><a href="#">Ride Pass</a></li>
+        <li><a href="#">ZoomCoins</a></li>
+        <li><a href="#">Corporate</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <div class="foot-col-title">Company</div>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <div class="foot-col-title">Support</div>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Safety</a></li>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 ZoomRide Technologies Pvt. Ltd. All rights reserved.</span>
+    <div class="foot-social">
+      <!-- Twitter/X -->
+      <a href="#" aria-label="Twitter">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <!-- Instagram -->
+      <a href="#" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </a>
+      <!-- LinkedIn -->
+      <a href="#" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+// Custom cursor
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function lerp(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerp)})();
+ 
+// Navbar scroll
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>50),{passive:true});
+ 
+// Mobile menu
+const hbg=document.getElementById('hamburger');
+const mm=document.getElementById('mobile-menu');
+hbg.addEventListener('click',()=>{
+  mm.classList.toggle('open');
+  const spans=hbg.querySelectorAll('span');
+  if(mm.classList.contains('open')){
+    spans[0].style.transform='translateY(7px) rotate(45deg)';
+    spans[1].style.opacity='0';
+    spans[2].style.transform='translateY(-7px) rotate(-45deg)';
+  } else {
+    spans.forEach(s=>{s.style.transform='';s.style.opacity=''});
+  }
+});
+mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mm.classList.remove('open');hbg.querySelectorAll('span').forEach(s=>{s.style.transform='';s.style.opacity=''})}));
+ 
+// Theme toggle
+const themeToggle=document.getElementById('theme-toggle');
+const root=document.documentElement;
+const savedTheme=localStorage.getItem('zoomride-theme');
+if(savedTheme==='light'){root.classList.add('light-theme')} else {root.classList.remove('light-theme')}
+if(themeToggle){themeToggle.addEventListener('click',()=>{
+  const isLight=root.classList.toggle('light-theme');
+  localStorage.setItem('zoomride-theme',isLight?'light':'dark');
+})}
+ 
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+ 
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();window.scrollTo({top:t.offsetTop-72,behavior:'smooth'})}
+  });
+});
+</script>
+</body>
+</html>
